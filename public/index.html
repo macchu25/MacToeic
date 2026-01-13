@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Học từ vựng - TOEIC Flashcards</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-left">
+          <div class="logo-circle">T</div>
+          <div>
+            <h1 class="app-title">TOEIC Flashcards</h1>
+            <p class="app-subtitle">Học từ vựng thông minh</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="vocabulary.html" class="ghost-button nav-link">Quản lý từ vựng →</a>
+          <button id="toggle-theme" class="ghost-button">Chế độ sáng/tối</button>
+        </div>
+      </header>
+
+      <main class="app-main learning-main">
+        <section class="panel learning-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Học bằng thẻ ghi nhớ</h2>
+              <p class="panel-desc">Lật thẻ để xem nghĩa, phiên âm & nhấn âm.</p>
+            </div>
+            <div class="controls">
+              <select id="filter-tag" class="tag-filter">
+                <option value="">Tất cả chủ đề</option>
+              </select>
+              <button id="shuffle-cards" class="secondary-button">Trộn thẻ</button>
+            </div>
+          </div>
+
+          <div class="flashcard-area">
+            <div id="flashcard" class="flashcard">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <div class="card-label">MẶT TRƯỚC</div>
+                  <div class="card-content">
+                    <p class="card-term" id="card-term">Chưa có từ nào</p>
+                    <p class="card-extra" id="card-tags">Hãy thêm từ ở panel bên trái</p>
+                  </div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <div class="card-label">MẶT SAU</div>
+                  <div class="card-content">
+                    <p class="card-phonetic" id="card-phonetic"></p>
+                    <p class="card-stress" id="card-stress"></p>
+                    <p class="card-meaning" id="card-meaning"></p>
+                    <p class="card-example" id="card-example"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="flashcard-controls">
+              <button id="prev-card" class="ghost-button">&larr; Trước</button>
+              <button id="flip-card" class="primary-button">Lật thẻ</button>
+              <button id="next-card" class="ghost-button">Sau &rarr;</button>
+            </div>
+            <p id="card-index" class="status-text"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>Made for your own TOEIC journey · Thiết kế để dễ ghi nhớ, tập trung và ôn tập lặp lại.</p>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+
+

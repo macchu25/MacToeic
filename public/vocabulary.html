@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý từ vựng - TOEIC Flashcards</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-left">
+          <div class="logo-circle">T</div>
+          <div>
+            <h1 class="app-title">TOEIC Flashcards</h1>
+            <p class="app-subtitle">Quản lý từ vựng</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <a href="index.html" class="ghost-button nav-link">← Về trang học</a>
+          <button id="toggle-theme" class="ghost-button">Chế độ sáng/tối</button>
+        </div>
+      </header>
+
+      <main class="app-main vocabulary-main">
+        <section class="panel vocabulary-panel">
+          <h2 class="panel-title">Thêm / chỉnh sửa từ vựng</h2>
+          <form id="word-form" class="word-form">
+            <input type="hidden" id="word-id" />
+
+            <div class="field">
+              <label for="term">Từ vựng (English)</label>
+              <input id="term" type="text" placeholder="ví dụ: negotiate" required />
+            </div>
+
+            <div class="field">
+              <label for="meaning">Nghĩa (Tiếng Việt)</label>
+              <textarea
+                id="meaning"
+                rows="2"
+                placeholder="ví dụ: đàm phán, thương lượng"
+                required
+              ></textarea>
+            </div>
+
+            <div class="field-two">
+              <div class="field">
+                <label for="phonetic">Phiên âm</label>
+                <input id="phonetic" type="text" placeholder="/nɪˈɡoʊʃieɪt/" required />
+              </div>
+              <div class="field">
+                <label for="stress">Nhấn âm</label>
+                <input id="stress" type="text" placeholder="nhấn âm 2" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="example">Ví dụ câu</label>
+              <textarea
+                id="example"
+                rows="2"
+                placeholder="They negotiated a better contract."
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="tags">Tag (chủ đề, cách nhau bởi dấu phẩy)</label>
+              <input id="tags" type="text" placeholder="office, business, meeting" />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button" id="save-word">Lưu từ</button>
+              <button type="button" class="ghost-button" id="reset-form">Làm mới</button>
+            </div>
+
+            <div class="gemini-block">
+              <div class="gemini-header">
+                <h3>Gợi ý từ mới với Gemini</h3>
+                <p class="hint">
+                  Cần cấu hình <code>GEMINI_API_KEY</code> trong file <code>.env</code> để sử dụng.
+                </p>
+              </div>
+              <div class="field-two">
+                <input
+                  id="gemini-topic"
+                  type="text"
+                  placeholder="chủ đề TOEIC, ví dụ: office, business, meeting"
+                />
+                <button type="button" id="gemini-suggest" class="secondary-button">
+                  Gợi ý & điền vào form
+                </button>
+              </div>
+              <p id="gemini-status" class="status-text"></p>
+            </div>
+          </form>
+
+          <div class="list-area vocabulary-list">
+            <div class="list-header">
+              <h3>Danh sách từ vựng</h3>
+              <input
+                id="search-term"
+                type="text"
+                class="search-input"
+                placeholder="Tìm theo từ tiếng Anh hoặc nghĩa..."
+              />
+            </div>
+            <div id="word-list" class="word-list"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>Made for your own TOEIC journey · Thiết kế để dễ ghi nhớ, tập trung và ôn tập lặp lại.</p>
+      </footer>
+    </div>
+
+    <script src="vocabulary.js"></script>
+  </body>
+</html>

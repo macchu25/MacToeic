@@ -1,0 +1,23 @@
+{
+  "name": "toeic-flashcard-app",
+  "version": "1.0.0",
+  "description": "Web học từ vựng TOEIC cá nhân với flashcard, MongoDB CRUD và tích hợp Gemini API.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.11.0",
+    "axios": "^1.13.2",
+    "mongoose": "^8.5.1",
+    "next": "^14.2.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.0"
+  }
+}
