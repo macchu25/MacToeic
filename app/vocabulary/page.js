@@ -64,42 +64,46 @@ export default function VocabularyPage() {
     await loadWords();
   };
 
+  const navLinks = [
+    { href: '/', text: 'Trang chủ' },
+    { href: '/practice', text: 'Luyện tập' }
+  ];
+
   return (
     <div className="app-shell">
-      <Header
-        subtitle="Quản lý từ vựng"
-        navLinks={[
-          { href: '/', text: '← Về trang học' },
-          { href: '/practice', text: 'Luyện tập →' }
-        ]}
-      />
+      <div className="app-header-container">
+        <Header subtitle="Quản lý từ vựng" navLinks={navLinks} />
+      </div>
 
-      <main className="app-main vocabulary-main">
-        <section className="panel vocabulary-panel">
-          <h2 className="panel-title">Thêm / chỉnh sửa từ vựng</h2>
-          <WordForm word={editingWord} onSave={handleSave} />
+      <div className="app-body-wrapper">
+        <div className="app-content-wrapper">
+          <main className="app-main vocabulary-main">
+            <section className="panel vocabulary-panel">
+              <h2 className="panel-title">Thêm / chỉnh sửa từ vựng</h2>
+              <WordForm word={editingWord} onSave={handleSave} />
 
-          <div className="list-area vocabulary-list">
-            <div className="list-header">
-              <h3>Danh sách từ vựng</h3>
-              <input
-                type="text"
-                className="search-input"
-                placeholder="Tìm theo từ tiếng Anh hoặc nghĩa..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <WordList
-              words={filteredWords}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          </div>
-        </section>
-      </main>
-
-      <Footer />
+              <div className="list-area vocabulary-list">
+                <div className="list-header">
+                  <h3>Danh sách từ vựng</h3>
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Tìm theo từ tiếng Anh hoặc nghĩa..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                <WordList
+                  words={filteredWords}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              </div>
+            </section>
+          </main>
+          <Footer />
+        </div>
+      </div>
     </div>
   );
 }

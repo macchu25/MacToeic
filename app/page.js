@@ -50,59 +50,63 @@ export default function Home() {
 
   const allTags = Array.from(new Set(words.flatMap((w) => w.tags || [])));
 
+  const navLinks = [
+    { href: '/practice', text: 'Luyện tập' },
+    { href: '/vocabulary', text: 'Quản lý từ vựng' }
+  ];
+
   return (
     <div className="app-shell">
-      <Header
-        subtitle="Học từ vựng thông minh"
-        navLinks={[
-          { href: '/practice', text: 'Luyện tập →' },
-          { href: '/vocabulary', text: 'Quản lý từ vựng →' }
-        ]}
-      />
+      <div className="app-header-container">
+        <Header subtitle="Học từ vựng thông minh" navLinks={navLinks} />
+      </div>
 
-      <main className="app-main learning-main">
-        <section className="panel learning-panel">
-          <div className="panel-header">
-            <div>
-              <h2 className="panel-title">Học bằng thẻ ghi nhớ</h2>
-              <p className="panel-desc">Lật thẻ để xem nghĩa, phiên âm & nhấn âm.</p>
-            </div>
-            <div className="controls">
-              <select
-                id="filter-tag"
-                className="tag-filter"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-              >
-                <option value="">Tất cả chủ đề</option>
-                {allTags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-              <button
-                className="secondary-button"
-                onClick={() => {
-                  const shuffled = [...filteredWords].sort(() => Math.random() - 0.5);
-                  setFilteredWords(shuffled);
-                  setCurrentIndex(0);
-                }}
-              >
-                Trộn thẻ
-              </button>
-            </div>
-          </div>
+      <div className="app-body-wrapper">
+        <div className="app-content-wrapper">
+          <main className="app-main learning-main">
+            <section className="panel learning-panel">
+              <div className="panel-header">
+                <div>
+                  <h2 className="panel-title">Học bằng thẻ ghi nhớ</h2>
+                  <p className="panel-desc">Lật thẻ để xem nghĩa, phiên âm & nhấn âm.</p>
+                </div>
+                <div className="controls">
+                  <select
+                    id="filter-tag"
+                    className="tag-filter"
+                    value={selectedTag}
+                    onChange={(e) => setSelectedTag(e.target.value)}
+                  >
+                    <option value="">Tất cả chủ đề</option>
+                    {allTags.map((tag) => (
+                      <option key={tag} value={tag}>
+                        {tag}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="secondary-button"
+                    onClick={() => {
+                      const shuffled = [...filteredWords].sort(() => Math.random() - 0.5);
+                      setFilteredWords(shuffled);
+                      setCurrentIndex(0);
+                    }}
+                  >
+                    Trộn thẻ
+                  </button>
+                </div>
+              </div>
 
-          <Flashcard
-            words={filteredWords}
-            currentIndex={currentIndex}
-            onIndexChange={setCurrentIndex}
-          />
-        </section>
-      </main>
-
-      <Footer />
+              <Flashcard
+                words={filteredWords}
+                currentIndex={currentIndex}
+                onIndexChange={setCurrentIndex}
+              />
+            </section>
+          </main>
+          <Footer />
+        </div>
+      </div>
     </div>
   );
 }

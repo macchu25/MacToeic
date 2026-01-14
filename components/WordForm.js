@@ -9,7 +9,8 @@ export default function WordForm({ word, onSave }) {
     phonetic: '',
     stress: '',
     example: '',
-    tags: ''
+    tags: '',
+    isPublic: true
   });
   const [geminiTopic, setGeminiTopic] = useState('');
   const [geminiStatus, setGeminiStatus] = useState('');
@@ -22,7 +23,8 @@ export default function WordForm({ word, onSave }) {
         phonetic: word.phonetic || '',
         stress: word.stress || '',
         example: word.example || '',
-        tags: (word.tags || []).join(', ')
+        tags: (word.tags || []).join(', '),
+        isPublic: word.isPublic !== undefined ? word.isPublic : true
       });
     } else {
       resetForm();
@@ -36,7 +38,8 @@ export default function WordForm({ word, onSave }) {
       phonetic: '',
       stress: '',
       example: '',
-      tags: ''
+      tags: '',
+      isPublic: true
     });
     setGeminiStatus('');
   }
@@ -58,7 +61,8 @@ export default function WordForm({ word, onSave }) {
       tags: formData.tags
         .split(',')
         .map((x) => x.trim())
-        .filter(Boolean)
+        .filter(Boolean),
+      isPublic: formData.isPublic
     };
 
     try {
@@ -183,6 +187,17 @@ export default function WordForm({ word, onSave }) {
           value={formData.tags}
           onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
         />
+      </div>
+
+      <div className="field">
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={formData.isPublic}
+            onChange={(e) => setFormData({ ...formData, isPublic: e.target.checked })}
+          />
+          <span>Công khai (cho phép người khác xem và học từ này)</span>
+        </label>
       </div>
 
       <div className="form-actions">

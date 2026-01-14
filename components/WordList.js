@@ -2,7 +2,7 @@
 
 import { speakText } from '@/utils/speech';
 
-export default function WordList({ words, onEdit, onDelete }) {
+export default function WordList({ words, onEdit, onDelete, showActions = true }) {
   const handleDelete = async (id) => {
     if (!confirm('Bạn có chắc muốn xóa từ này?')) return;
     try {
@@ -50,18 +50,20 @@ export default function WordList({ words, onEdit, onDelete }) {
             </div>
           </div>
 
-          <div className="word-actions">
-            <button className="ghost-button" onClick={() => onEdit(w)}>
-              Sửa
-            </button>
-            <button
-              className="ghost-button"
-              style={{ color: '#f97373' }}
-              onClick={() => handleDelete(w._id)}
-            >
-              Xóa
-            </button>
-          </div>
+          {showActions && (
+            <div className="word-actions">
+              <button className="ghost-button" onClick={() => onEdit(w)}>
+                Sửa
+              </button>
+              <button
+                className="ghost-button"
+                style={{ color: '#f97373' }}
+                onClick={() => handleDelete(w._id)}
+              >
+                Xóa
+              </button>
+            </div>
+          )}
         </div>
       ))}
     </div>

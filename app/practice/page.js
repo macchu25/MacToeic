@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { speakText } from '@/utils/speech';
 
 export default function PracticePage() {
+  const searchParams = useSearchParams();
+  const userId = searchParams.get('userId');
   const [words, setWords] = useState([]);
   const [filteredWords, setFilteredWords] = useState([]);
   const [currentWord, setCurrentWord] = useState(null);
@@ -62,7 +65,7 @@ export default function PracticePage() {
             key: k,
             timestamp: JSON.parse(localStorage.getItem(k))?.timestamp || 0
           })).sort((a, b) => a.timestamp - b.timestamp);
-          
+
           cacheData.slice(0, 20).forEach(item => {
             localStorage.removeItem(item.key);
           });
@@ -81,7 +84,7 @@ export default function PracticePage() {
         window.speechSynthesis.getVoices();
       };
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     const filtered = words.filter((w) => {
@@ -99,7 +102,8 @@ export default function PracticePage() {
 
   async function loadWords() {
     try {
-      const res = await fetch('/api/words');
+      const url = userId ? `/api/words?userId=${userId}` : '/api/words';
+      const res = await fetch(url);
       const data = await res.json();
       setWords(data);
     } catch (e) {
@@ -174,16 +178,16 @@ export default function PracticePage() {
 
     for (const word of allWords) {
       if (word._id === targetWord._id) continue;
-      
+
       const wordPhonetic = word.phonetic.toLowerCase().replace(/[^a-zɪəʊʌæɔː]/g, '');
-      
+
       const targetStart = targetPhonetic.substring(0, 3);
       const targetEnd = targetPhonetic.substring(targetPhonetic.length - 3);
       const wordStart = wordPhonetic.substring(0, 3);
       const wordEnd = wordPhonetic.substring(wordPhonetic.length - 3);
-      
-      if (targetStart === wordStart || targetEnd === wordEnd || 
-          targetPhonetic.includes(wordStart) || wordPhonetic.includes(targetStart)) {
+
+      if (targetStart === wordStart || targetEnd === wordEnd ||
+        targetPhonetic.includes(wordStart) || wordPhonetic.includes(targetStart)) {
         similar.push(word);
         if (similar.length >= count) break;
       }
@@ -268,18 +272,18 @@ export default function PracticePage() {
 
     for (const word of allWords) {
       if (word._id === targetWord._id) continue;
-      
+
       // Lấy nghĩa ngắn gọn đầu tiên của từ này
       const wordShortMeaning = word.meaning.split(',')[0].trim().toLowerCase();
-      
+
       // Kiểm tra có từ nào chung không (chỉ so sánh phần đầu)
       const targetWords = targetShortMeaning.split(/\s+/);
       const wordWords = wordShortMeaning.split(/\s+/);
-      
-      const hasCommonWord = targetWords.some(tw => 
+
+      const hasCommonWord = targetWords.some(tw =>
         wordWords.some(ww => ww.includes(tw) || tw.includes(ww))
       );
-      
+
       if (hasCommonWord) {
         // Tạo object với nghĩa ngắn gọn
         similar.push({
@@ -317,15 +321,15 @@ export default function PracticePage() {
     try {
       const randomIndex = Math.floor(Math.random() * filteredWords.length);
       const word = filteredWords[randomIndex];
-      
+
       // Chọn ngẫu nhiên 1 trong 3 loại test
       const types = ['listen', 'meaning', 'translate'];
       const randomType = types[Math.floor(Math.random() * types.length)];
-      
+
       // Kiểm tra cache trước
       const cacheKey = getCacheKey(word._id, randomType);
       const cached = getCachedOptions(word._id, randomType);
-      
+
       if (cached && cached.options && cached.correctIndex !== null) {
         // Dùng cache
         setCurrentWord(word);
@@ -353,10 +357,10 @@ export default function PracticePage() {
         // randomType === 'translate'
         // Lấy nghĩa ngắn gọn đầu tiên (trước dấu phẩy)
         const shortCorrectMeaning = word.meaning.split(',')[0].trim();
-        
+
         // Tìm các nghĩa tiếng Việt tương tự bằng AI làm đáp án nhiễu
         const similarMeanings = await findSimilarMeaningWordsAI(word, filteredWords, true);
-        
+
         // Tạo options với nghĩa đúng (ngắn gọn) và các nghĩa nhiễu
         optionsList = [
           { _id: word._id, term: word.term, meaning: shortCorrectMeaning, isCorrect: true }, // Đáp án đúng (ngắn gọn)
@@ -382,13 +386,13 @@ export default function PracticePage() {
         };
         const shortCorrectMeaning = word.meaning.split(',')[0].trim();
         const targetMeaning = normalizeMeaning(shortCorrectMeaning);
-        
+
         correctIdx = optionsList.findIndex(w => {
           const wMeaning = normalizeMeaning(w.meaning);
           // So sánh chính xác nghĩa ngắn gọn hoặc kiểm tra isCorrect flag hoặc _id
           return wMeaning === targetMeaning || w.isCorrect === true || w._id === word._id;
         });
-        
+
         // Đảm bảo tìm được đáp án đúng
         if (correctIdx < 0) {
           // Nếu không tìm thấy, tìm lại bằng cách so sánh trực tiếp
@@ -399,7 +403,7 @@ export default function PracticePage() {
         }
       } else {
         // Với listen/meaning, so sánh từ tiếng Anh
-        correctIdx = optionsList.findIndex(w => 
+        correctIdx = optionsList.findIndex(w =>
           w._id === word._id || (w._id?.startsWith('ai_') && w.term && w.term.toLowerCase() === word.term.toLowerCase())
         );
       }
@@ -443,7 +447,7 @@ export default function PracticePage() {
   function handleOptionSelect(index) {
     if (showResult) return;
     setSelectedOption(index);
-    
+
     const isCorrectAnswer = index === correctIndex;
     setIsCorrect(isCorrectAnswer);
     setShowResult(true);
@@ -465,161 +469,170 @@ export default function PracticePage() {
 
   const allTags = Array.from(new Set(words.flatMap((w) => w.tags || [])));
 
+  const navLinks = userId
+    ? [
+        { href: `/public?userId=${userId}`, text: '← Quay lại bộ từ' },
+        { href: '/public', text: 'Khám phá' }
+      ]
+    : [
+        { href: '/', text: 'Trang chủ' },
+        { href: '/vocabulary', text: 'Quản lý từ vựng' }
+      ];
+
   return (
     <div className="app-shell">
-      <Header
-        subtitle="Luyện tập từ vựng"
-        navLinks={[
-          { href: '/', text: '← Về trang học' },
-          { href: '/vocabulary', text: 'Quản lý từ vựng →' }
-        ]}
-      />
+      <div className="app-header-container">
+        <Header subtitle={userId ? 'Luyện tập (bộ từ công khai)' : 'Luyện tập từ vựng'} navLinks={navLinks} />
+      </div>
 
-      <main className="app-main practice-main">
-        <section className="panel practice-panel">
-          <div className="panel-header">
-            <div>
-              <h2 className="panel-title">Luyện tập từ vựng</h2>
-              <p className="panel-desc">Mỗi từ sẽ được kiểm tra ngẫu nhiên bằng 1 trong 3 cách</p>
-            </div>
-            <div className="controls">
-              <select
-                className="tag-filter"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-              >
-                <option value="">Tất cả chủ đề</option>
-                {allTags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {filteredWords.length === 0 ? (
-            <div className="practice-empty">
-              <p className="status-text">
-                Chưa có từ nào. Hãy thêm từ vựng ở trang quản lý.
-              </p>
-            </div>
-          ) : (
-            <>
-              {isLoadingOptions && (
-                <div className="practice-loading">
-                  <div className="loading-spinner"></div>
-                  <p className="status-text">Đang tạo câu hỏi với AI...</p>
+      <div className="app-body-wrapper">
+        <div className="app-content-wrapper">
+          <main className="app-main practice-main">
+            <section className="panel practice-panel">
+              <div className="panel-header">
+                <div>
+                  <h2 className="panel-title">Luyện tập từ vựng</h2>
+                  <p className="panel-desc">Mỗi từ sẽ được kiểm tra ngẫu nhiên bằng 1 trong 3 cách</p>
                 </div>
-              )}
+                <div className="controls">
+                  <select
+                    className="tag-filter"
+                    value={selectedTag}
+                    onChange={(e) => setSelectedTag(e.target.value)}
+                  >
+                    <option value="">Tất cả chủ đề</option>
+                    {allTags.map((tag) => (
+                      <option key={tag} value={tag}>
+                        {tag}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
 
-              {!isLoadingOptions && currentWord && practiceType && !showFlashcard && (
-                <div className="practice-content-compact">
-                  <div className="practice-question-compact">
-                    {practiceType === 'listen' && (
-                      <div className="question-compact">
-                        <p className="question-instruction">Nghe và chọn từ đúng</p>
-                        <button
-                          className="practice-play-btn-compact"
-                          onClick={playAudio}
-                          disabled={isPlaying}
-                        >
-                          {isPlaying ? '🔊 Đang phát...' : '🔊 Phát âm'}
-                        </button>
+
+              {filteredWords.length === 0 ? (
+                <div className="practice-empty">
+                  <p className="status-text">
+                    Chưa có từ nào. Hãy thêm từ vựng ở trang quản lý.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {isLoadingOptions && (
+                    <div className="practice-loading">
+                      <div className="loading-spinner"></div>
+                      <p className="status-text">Đang tạo câu hỏi với AI...</p>
+                    </div>
+                  )}
+
+                  {!isLoadingOptions && currentWord && practiceType && !showFlashcard && (
+                    <div className="practice-content-compact">
+                      <div className="practice-question-compact">
+                        {practiceType === 'listen' && (
+                          <div className="question-compact">
+                            <p className="question-instruction">Nghe và chọn từ đúng</p>
+                            <button
+                              className="practice-play-btn-compact"
+                              onClick={playAudio}
+                              disabled={isPlaying}
+                            >
+                              {isPlaying ? '🔊 Đang phát...' : '🔊 Phát âm'}
+                            </button>
+                          </div>
+                        )}
+
+                        {practiceType === 'meaning' && (
+                          <div className="question-compact">
+                            <p className="question-instruction">Chọn từ tiếng Anh phù hợp</p>
+                            <div className="question-word-compact">
+                              <p className="question-text">{currentWord.meaning}</p>
+                              {currentWord.phonetic && (
+                                <p className="question-phonetic">{currentWord.phonetic}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {practiceType === 'translate' && (
+                          <div className="question-compact">
+                            <p className="question-instruction">Chọn nghĩa tiếng Việt phù hợp</p>
+                            <div className="question-word-compact">
+                              <p className="question-text">{currentWord.term}</p>
+                              {currentWord.phonetic && (
+                                <p className="question-phonetic">{currentWord.phonetic}</p>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    )}
 
-                    {practiceType === 'meaning' && (
-                      <div className="question-compact">
-                        <p className="question-instruction">Chọn từ tiếng Anh phù hợp</p>
-                        <div className="question-word-compact">
-                          <p className="question-text">{currentWord.meaning}</p>
-                          {currentWord.phonetic && (
-                            <p className="question-phonetic">{currentWord.phonetic}</p>
+                      <div className="practice-options-grid">
+                        {options.map((option, index) => {
+                          const isSelected = selectedOption === index;
+                          const isCorrectOption = index === correctIndex;
+                          const showCorrect = showResult && isCorrectOption;
+                          const showIncorrect = showResult && isSelected && !isCorrectOption;
+
+                          return (
+                            <button
+                              key={option.id}
+                              className={`option-button-grid ${showCorrect ? 'option-correct' : ''
+                                } ${showIncorrect ? 'option-incorrect' : ''} ${isSelected && !showResult ? 'option-selected' : ''
+                                }`}
+                              onClick={() => handleOptionSelect(index)}
+                              disabled={showResult}
+                            >
+                              <span className="option-number">{index + 1}</span>
+                              <span className="option-text-grid">{option.label}</span>
+                              {showCorrect && <span className="option-check">✓</span>}
+                              {showIncorrect && <span className="option-cross">✗</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {showResult && (
+                        <div className={`practice-result-compact ${isCorrect ? 'correct' : 'incorrect'}`}>
+                          {isCorrect ? (
+                            <>
+                              <span className="result-icon-compact">✅</span>
+                              <span className="result-text-compact">Chính xác!</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="result-icon-compact">❌</span>
+                              <span className="result-text-compact">
+                                Đáp án đúng: <strong>{practiceType === 'translate' ? currentWord.meaning.split(',')[0].trim() : options[correctIndex].label}</strong>
+                              </span>
+                            </>
                           )}
                         </div>
-                      </div>
-                    )}
-
-                    {practiceType === 'translate' && (
-                      <div className="question-compact">
-                        <p className="question-instruction">Chọn nghĩa tiếng Việt phù hợp</p>
-                        <div className="question-word-compact">
-                          <p className="question-text">{currentWord.term}</p>
-                          {currentWord.phonetic && (
-                            <p className="question-phonetic">{currentWord.phonetic}</p>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="practice-options-grid">
-                    {options.map((option, index) => {
-                      const isSelected = selectedOption === index;
-                      const isCorrectOption = index === correctIndex;
-                      const showCorrect = showResult && isCorrectOption;
-                      const showIncorrect = showResult && isSelected && !isCorrectOption;
-
-                      return (
-                        <button
-                          key={option.id}
-                          className={`option-button-grid ${
-                            showCorrect ? 'option-correct' : ''
-                          } ${showIncorrect ? 'option-incorrect' : ''} ${
-                            isSelected && !showResult ? 'option-selected' : ''
-                          }`}
-                          onClick={() => handleOptionSelect(index)}
-                          disabled={showResult}
-                        >
-                          <span className="option-number">{index + 1}</span>
-                          <span className="option-text-grid">{option.label}</span>
-                          {showCorrect && <span className="option-check">✓</span>}
-                          {showIncorrect && <span className="option-cross">✗</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {showResult && (
-                    <div className={`practice-result-compact ${isCorrect ? 'correct' : 'incorrect'}`}>
-                      {isCorrect ? (
-                        <>
-                          <span className="result-icon-compact">✅</span>
-                          <span className="result-text-compact">Chính xác!</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="result-icon-compact">❌</span>
-                          <span className="result-text-compact">
-                            Đáp án đúng: <strong>{practiceType === 'translate' ? currentWord.meaning.split(',')[0].trim() : options[correctIndex].label}</strong>
-                          </span>
-                        </>
                       )}
                     </div>
                   )}
-                </div>
-              )}
 
-              {showFlashcard && currentWord && (
-                <div className="practice-flashcard-view">
-                  <div className="flashcard-review-header">
-                    <h3>Xem lại từ vựng</h3>
-                    <button className="ghost-button" onClick={handleContinue}>
-                      Tiếp tục luyện tập →
-                    </button>
-                  </div>
-                  <div className="practice-flashcard-container">
-                    <PracticeFlashcard word={currentWord} />
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      </main>
+                  {showFlashcard && currentWord && (
+                    <div className="practice-flashcard-view">
+                      <div className="flashcard-review-header">
+                        <h3>Xem lại từ vựng</h3>
+                        <button className="ghost-button" onClick={handleContinue}>
+                          Tiếp tục luyện tập →
+                        </button>
+                      </div>
+                      <div className="practice-flashcard-container">
+                        <PracticeFlashcard word={currentWord} />
+                      </div>
+                    </div>
+                  )}
+                </>
 
-      <Footer />
+              )}
+            </section>
+          </main>
+          <Footer />
+        </div>
+      </div>
     </div>
   );
 }

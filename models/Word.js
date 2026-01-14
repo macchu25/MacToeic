@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const WordSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true
+    },
     term: {
       type: String,
       required: true,
@@ -29,6 +35,10 @@ const WordSchema = new mongoose.Schema(
     tags: {
       type: [String],
       default: []
+    },
+    isPublic: {
+      type: Boolean,
+      default: true // Mặc định công khai để người khác có thể học
     }
   },
   {

@@ -73,7 +73,7 @@ export default function Flashcard({ words, currentIndex, onIndexChange }) {
               <div className="card-term-wrapper">
                 <p className="card-term">{current.term}</p>
               </div>
-              <p className="card-extra">{(current.tags || []).join(' · ') || 'Không có tag'}</p>
+              <p className="card-extra">{(current.tags || []).join(' · ') || ''}</p>
             </div>
           </div>
           <div className="flashcard-face flashcard-back">
