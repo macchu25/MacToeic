@@ -88,7 +88,7 @@ export default function WordForm({ word, onSave }) {
 
   async function suggestFromGemini() {
     const topic = geminiTopic.trim();
-    setGeminiStatus('Đang gọi Gemini...');
+    setGeminiStatus('Đang gọi AI...');
     try {
       const res = await fetch('/api/gemini/suggest-word', {
         method: 'POST',
@@ -213,13 +213,13 @@ export default function WordForm({ word, onSave }) {
         <div className="gemini-header">
           <h3>Gợi ý từ mới với Gemini</h3>
           <p className="hint">
-            Cần cấu hình <code>OPENAI_API_KEY</code> trong file <code>.env</code> để sử dụng.
+          chủ đề TOEIC, ví dụ: office, business, meeting
           </p>
         </div>
         <div className="field-two">
           <input
             type="text"
-            placeholder="chủ đề TOEIC, ví dụ: office, business, meeting"
+            placeholder=""
             value={geminiTopic}
             onChange={(e) => setGeminiTopic(e.target.value)}
           />
